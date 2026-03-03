@@ -83,20 +83,33 @@ TEMPLATES = [
 WSGI_APPLICATION = "event_management.wsgi.application"
 
 
-# MySQL (strict)
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.environ.get("MYSQL_DATABASE", "event_management"),
-        "USER": os.environ.get("MYSQL_USER", "root"),
-        "PASSWORD": os.environ.get("MYSQL_PASSWORD", ""),
-        "HOST": os.environ.get("MYSQL_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("MYSQL_PORT", "3306"),
-        "OPTIONS": {
-            "charset": "utf8mb4",
-        },
+_mysql_database = os.environ.get("MYSQL_DATABASE", "").strip()
+_mysql_user = os.environ.get("MYSQL_USER", "").strip()
+_mysql_password = os.environ.get("MYSQL_PASSWORD", "").strip()
+_mysql_host = os.environ.get("MYSQL_HOST", "").strip()
+_mysql_port = os.environ.get("MYSQL_PORT", "").strip()
+
+# Default to SQLite for out-of-the-box local running.
+# If MySQL env vars are provided, use MySQL.
+if _mysql_database and _mysql_user and _mysql_password:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": _mysql_database,
+            "USER": _mysql_user,
+            "PASSWORD": _mysql_password,
+            "HOST": _mysql_host or "127.0.0.1",
+            "PORT": _mysql_port or "3306",
+            "OPTIONS": {"charset": "utf8mb4"},
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
